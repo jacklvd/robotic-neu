@@ -79,6 +79,9 @@ class Gestures(Node):
         self.hold = Hold(p('hold_sec', 1.0).value)
         out_dir = os.path.expanduser(p('out_dir', '~/teach').value)
         model = os.path.expanduser(p('hand_model', '~/models/hand_landmarker.task').value)
+        if not os.path.isfile(model):
+            raise SystemExit(f'Hand model not found at {model}. Download it: see README, '
+                             'Final Project > Setup.')
         os.makedirs(out_dir, exist_ok=True)
         self.wp_file = os.path.join(out_dir, 'waypoints.yaml')
         self.map_prefix = os.path.join(out_dir, 'floor1')

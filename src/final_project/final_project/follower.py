@@ -79,6 +79,9 @@ class Follower(Node):
         self.search_ang = p('search_ang', 0.4).value
         self.lost_sec = p('lost_sec', 1.0).value
         model = os.path.expanduser(p('pose_model', '~/models/pose_landmarker_lite.task').value)
+        if not os.path.isfile(model):
+            raise SystemExit(f'Pose model not found at {model}. Download it: see README, '
+                             'Final Project > Setup.')
 
         vision = mp.tasks.vision
         self.pose = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
