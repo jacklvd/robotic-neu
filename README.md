@@ -167,3 +167,60 @@ ros2 service call /start_motor std_srvs/srv/Empty
 ```
 
 </details>
+
+<details>
+<summary><b>Final Project — teach and repeat</b></summary>
+
+`src/final_project` is a colcon package with four nodes:
+
+- **follower** — MediaPipe Pose gives the leader's bearing, the lidar gives
+  the distance; a P-controller holds 1 m at up to 0.3 m/s. Lost for more than
+  1 s → rotates slowly toward where the leader was last seen.
+- **gestures** — MediaPipe Hands. Open palm held 1 s → saves the robot's
+  `map` pose as the next label, one beep. Closed fist held 1 s → stops the
+  follower, saves the map, two beeps.
+- **leader_filter** — republishes `/scan` as `/scan_filtered` with points
+  within 0.4 m of the leader removed. SLAM reads `/scan_filtered`.
+- **repeat** — menu of waypoints; sends the chosen one to Nav2.
+
+#### Setup (once, on the machine that runs the nodes)
+
+```
+pip install mediapipe
+mkdir -p ~/models && cd ~/models
+wget https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+wget https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+cd ~/robotic-neu && colcon build --packages-select final_project && source install/setup.bash
+```
+
+#### Teach
+
+```
+ros2 launch final_project teach_launch.py               # leader filtered out
+ros2 launch final_project teach_launch.py filter:=0.0   # no filter (before/after comparison)
+ros2 launch turtlebot4_viz view_robot.launch.py         # RViz, to watch the map grow
+```
+
+Waypoint labels, in order: `elevator`, `lab_door`, `vending_machine`,
+`stairs` (change the `labels` parameter of `gestures`). Everything is saved to
+`~/teach/`: `waypoints.yaml`, `floor1.yaml`, `floor1.pgm`.
+
+#### Repeat
+
+Don't move the robot after the fist: its end pose is used as the initial pose.
+
+```
+ros2 launch turtlebot4_navigation localization.launch.py map:=$HOME/teach/floor1.yaml
+ros2 launch turtlebot4_navigation nav2.launch.py
+ros2 run final_project repeat                           # pick a waypoint number
+```
+
+#### Tuning
+
+Follower parameters: `camera_hfov_deg` (69), `lidar_yaw` (π/2),
+`window_deg` (5), `target_dist` (1.0), `k_lin`, `k_ang`, `max_lin` (0.3),
+`search_ang`, `lost_sec` (1.0), `image_topic` (`/oakd/rgb/preview/image_raw`).
+
+Tests for the logic: `cd src/final_project && python3 -m pytest test`
+
+</details>
