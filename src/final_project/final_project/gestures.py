@@ -26,7 +26,7 @@ from irobot_create_msgs.msg import AudioNote, AudioNoteVector
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
-from sensor_msgs.msg import Image
+from sensor_msgs.msg import CompressedImage, Image
 from std_msgs.msg import Bool
 from tf2_ros import Buffer, TransformListener
 
@@ -102,13 +102,20 @@ class Gestures(Node):
         self.audio = self.create_publisher(AudioNoteVector, '/cmd_audio', 10)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.done_pub = self.create_publisher(Bool, '/teach_done', latched)
-        self.create_subscription(Image, image_topic, self.on_image, qos_profile_sensor_data)
+        # a .../compressed topic (JPEG) is much lighter over WiFi than raw frames
+        self.compressed = image_topic.endswith('/compressed')
+        self.create_subscription(CompressedImage if self.compressed else Image, image_topic,
+                                 self.on_image, qos_profile_sensor_data)
         self.get_logger().info(f'Palm = waypoint, fist = done. Saving to {out_dir}')
 
     def on_image(self, msg):
         if self.done:
             return
-        rgb = np.ascontiguousarray(self.bridge.imgmsg_to_cv2(msg, 'rgb8'))
+        if self.compressed:
+            rgb = self.bridge.compressed_imgmsg_to_cv2(msg, 'rgb8')
+        else:
+            rgb = self.bridge.imgmsg_to_cv2(msg, 'rgb8')
+        rgb = np.ascontiguousarray(rgb)
         ts = max(int(time.monotonic() * 1000), self.last_ts + 1)
         self.last_ts = ts
         result = self.hands.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts)

@@ -185,13 +185,48 @@ ros2 service call /start_motor std_srvs/srv/Empty
 
 #### Setup (once, on the machine that runs the nodes)
 
+Install MediaPipe. Pin it to a version that works with numpy 1.x: a plain
+`pip install mediapipe` upgrades numpy to 2.x, and that breaks ROS's
+`cv_bridge`.
+
 ```
-pip install mediapipe
+pip install --user --break-system-packages "mediapipe==0.10.21" "numpy<2" "opencv-contrib-python<4.11"
+```
+
+Download the two models (the nodes look in `~/models/` by default):
+
+```
 mkdir -p ~/models && cd ~/models
 wget https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
 wget https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
-cd ~/robotic-neu && colcon build --packages-select final_project && source install/setup.bash
 ```
+
+Build the package (use your workspace folder if it isn't `~/robotic-neu`):
+
+```
+cd ~/robotic-neu
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select final_project
+```
+
+Run `source ~/robotic-neu/install/setup.bash` in **every new terminal**.
+Without it you get `Package 'final_project' not found`.
+
+#### Check it works
+
+1. Unit tests (no robot needed, but ROS must be sourced):
+   ```
+   cd ~/robotic-neu/src/final_project && python3 -m pytest test
+   ```
+2. Pick the robot (`b`, `c` or `f`; this sets the discovery server) and check
+   its topics reach this machine:
+   ```
+   source ~/robotic-neu/select_robot.bash f
+   ros2 topic list --no-daemon --spin-time 5
+   ros2 topic hz /scan
+   ros2 topic hz /oakd/rgb/preview/image_raw
+   ```
+3. Undock the robot (`ros2 action send_goal /undock irobot_create_msgs/action/Undock {}`) and give it room to drive.
 
 #### Teach
 
@@ -201,6 +236,32 @@ ros2 launch final_project teach_launch.py filter:=0.0   # no filter (before/afte
 ros2 launch turtlebot4_viz view_robot.launch.py         # RViz, to watch the map grow
 ```
 
+If the robot's camera runs in `Stereo` mode (no `/oakd/rgb/preview/image_raw`
+publisher; check with `ros2 topic info /oakd/rgb/preview/image_raw`), use the
+left grayscale camera instead. Robot F is set up this way. Use its
+`/compressed` (JPEG) stream: raw 1280×720 frames don't get through WiFi, and
+the follower then sees nothing (it stands still and warns `No images`).
+
+```
+source ~/robotic-neu/select_robot.bash f
+ros2 launch final_project teach_launch.py image_topic:=/oakd/left/image_raw/compressed hfov:=78
+```
+
+Any `image_topic` ending in `/compressed` is read as a JPEG `CompressedImage`.
+
+After launching, all four processes (`async_slam_toolbox_node`,
+`leader_filter`, `follower`, `gestures`) should stay up. If `follower` or
+`gestures` prints a traceback and "process has died", read the last line: it
+is either a missing Python module (see Setup) or a missing model file.
+
+Stand 1–2 m in front of the camera, facing it, with your upper body in view,
+and walk. The robot holds 1 m behind you.
+
+Gestures (hold each for 1 s, facing the camera):
+
+- **Open palm** → saves the robot's current pose as the next waypoint, one beep.
+- **Closed fist** → stops the follower, saves the map, two beeps. This ends the teach.
+
 Waypoint labels, in order: `elevator`, `lab_door`, `vending_machine`,
 `stairs` (change the `labels` parameter of `gestures`). Everything is saved to
 `~/teach/`: `waypoints.yaml`, `floor1.yaml`, `floor1.pgm`.
@@ -208,6 +269,7 @@ Waypoint labels, in order: `elevator`, `lab_door`, `vending_machine`,
 #### Repeat
 
 Don't move the robot after the fist: its end pose is used as the initial pose.
+Stop the teach launch (Ctrl+C), then in three terminals:
 
 ```
 ros2 launch turtlebot4_navigation localization.launch.py map:=$HOME/teach/floor1.yaml
@@ -215,12 +277,26 @@ ros2 launch turtlebot4_navigation nav2.launch.py
 ros2 run final_project repeat                           # pick a waypoint number
 ```
 
+#### Troubleshooting: the robot doesn't follow
+
+Check each step in a second (sourced) terminal:
+
+| Command | If nothing comes out |
+|---|---|
+| `ros2 topic hz /oakd/rgb/preview/image_raw` | Camera topic has another name (set `image_topic`) or doesn't reach this machine |
+| `ros2 topic echo /leader` | The camera works but you aren't detected: face the camera, step back so your upper body is in view |
+| `ros2 topic echo /cmd_vel` | The follower isn't running: look for its traceback in the launch output |
+
+If `/cmd_vel` has messages but the robot still doesn't move, the problem is on
+the robot side (still docked, or `/cmd_vel` not reaching the base).
+
 #### Tuning
 
 Follower parameters: `camera_hfov_deg` (69), `lidar_yaw` (π/2),
 `window_deg` (5), `target_dist` (1.0), `k_lin`, `k_ang`, `max_lin` (0.3),
-`search_ang`, `lost_sec` (1.0), `image_topic` (`/oakd/rgb/preview/image_raw`).
-
-Tests for the logic: `cd src/final_project && python3 -m pytest test`
+`search_ang`, `lost_sec` (1.0), `image_topic` (`/oakd/rgb/preview/image_raw`),
+`pose_model` (`~/models/pose_landmarker_lite.task`), `stamped` (true: publish
+`TwistStamped` on `/cmd_vel`, as Jazzy TurtleBot4s expect; false: plain `Twist`). Gestures: `hand_model`
+(`~/models/hand_landmarker.task`), `labels`, `out_dir` (`~/teach`).
 
 </details>

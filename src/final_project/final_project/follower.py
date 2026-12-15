@@ -17,10 +17,12 @@ import mediapipe as mp
 import numpy as np
 import rclpy
 from cv_bridge import CvBridge
-from geometry_msgs.msg import PointStamped, Twist
+from geometry_msgs.msg import PointStamped, Twist, TwistStamped
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
-from sensor_msgs.msg import Image, LaserScan
+from rclpy.signals import SignalHandlerOptions
+from sensor_msgs.msg import CompressedImage, Image, LaserScan
 from std_msgs.msg import Bool
 
 # Pose landmarks used for the bearing: both shoulders and both hips.
@@ -95,11 +97,17 @@ class Follower(Node):
         self.seen_at = 0.0  # time.monotonic() of the last detection
         self.last_bearing = 0.0
         self.scan = None
+        self.image_at = 0.0  # time.monotonic() of the last camera frame
         self.done = False
 
-        self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        # Jazzy TurtleBot4s take TwistStamped on /cmd_vel; stamped:=false for plain Twist
+        self.stamped = bool(p('stamped', True).value)
+        self.cmd_pub = self.create_publisher(TwistStamped if self.stamped else Twist, '/cmd_vel', 10)
         self.leader_pub = self.create_publisher(PointStamped, '/leader', 10)
-        self.create_subscription(Image, self.image_topic, self.on_image, qos_profile_sensor_data)
+        # a .../compressed topic (JPEG) is much lighter over WiFi than raw frames
+        self.compressed = self.image_topic.endswith('/compressed')
+        self.create_subscription(CompressedImage if self.compressed else Image, self.image_topic,
+                                 self.on_image, qos_profile_sensor_data)
         self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(Bool, '/teach_done', self.on_done, latched)
@@ -107,7 +115,12 @@ class Follower(Node):
         self.get_logger().info(f'Following, camera {self.image_topic}')
 
     def on_image(self, msg):
-        rgb = np.ascontiguousarray(self.bridge.imgmsg_to_cv2(msg, 'rgb8'))
+        self.image_at = time.monotonic()
+        if self.compressed:
+            rgb = self.bridge.compressed_imgmsg_to_cv2(msg, 'rgb8')
+        else:
+            rgb = self.bridge.imgmsg_to_cv2(msg, 'rgb8')
+        rgb = np.ascontiguousarray(rgb)
         ts = max(int(time.monotonic() * 1000), self.last_ts + 1)  # must increase
         self.last_ts = ts
         result = self.pose.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts)
@@ -123,13 +136,19 @@ class Follower(Node):
     def on_done(self, msg):
         if msg.data and not self.done:
             self.done = True
-            self.cmd_pub.publish(Twist())
+            self.drive(0.0, 0.0)
             self.get_logger().info('Teach done, stopped.')
 
     def step(self):
         if self.done or self.scan is None:
             return
-        cmd = Twist()
+        lin = ang = 0.0
+        if time.monotonic() - self.image_at > self.lost_sec:
+            # no camera frames: searching would just spin blind, so stand still
+            self.get_logger().warn(f'No images on {self.image_topic}, standing still',
+                                   throttle_duration_sec=5.0)
+            self.drive(0.0, 0.0)
+            return
         age = time.monotonic() - self.seen_at
         hit = None
         if age < 0.3:
@@ -139,26 +158,40 @@ class Follower(Node):
         if hit:
             d, theta = hit
             self.last_bearing = self.bearing
-            cmd.linear.x, cmd.angular.z = follow_cmd(d, self.bearing, self.target, self.k_lin,
-                                                     self.k_ang, self.max_lin, self.max_ang)
+            lin, ang = follow_cmd(d, self.bearing, self.target, self.k_lin,
+                                  self.k_ang, self.max_lin, self.max_ang)
             pt = PointStamped()
             pt.header = self.scan.header
             pt.point.x, pt.point.y = d * math.cos(theta), d * math.sin(theta)
             self.leader_pub.publish(pt)
         elif age > self.lost_sec:
             # search: turn slowly towards the side the leader was last seen on
-            cmd.angular.z = math.copysign(self.search_ang, self.last_bearing)
+            ang = math.copysign(self.search_ang, self.last_bearing)
         # else: briefly lost, stand still
-        self.cmd_pub.publish(cmd)
+        self.drive(lin, ang)
+
+    def drive(self, lin, ang):
+        if self.stamped:
+            msg = TwistStamped()
+            msg.header.stamp = self.get_clock().now().to_msg()
+            msg.header.frame_id = 'base_link'
+            twist = msg.twist
+        else:
+            msg = twist = Twist()
+        twist.linear.x, twist.angular.z = float(lin), float(ang)
+        self.cmd_pub.publish(msg)
 
 
 def main():
-    rclpy.init()
+    # Handle Ctrl+C ourselves: rclpy's own handler would shut ROS down before
+    # we could send the final stop command.
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = Follower()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
-    node.cmd_pub.publish(Twist())
+    if rclpy.ok():
+        node.drive(0.0, 0.0)
     node.destroy_node()
     rclpy.try_shutdown()
