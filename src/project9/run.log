@@ -1,0 +1,220 @@
+
+=== 2026-12-02 12:59:45 cones.py --image-topic /oakd/rgb/preview/image_raw/compressed
+Task 1: turning 360 degrees to find the cones
+  step 1: heading +26 deg, seen red
+  step 2: heading +57 deg, seen nothing
+  step 3: heading +87 deg, seen nothing
+  step 4: heading +118 deg, seen blue
+  step 5: heading +148 deg, seen yellow
+  step 6: heading +179 deg, seen yellow
+  step 7: heading -150 deg, seen nothing
+  step 8: heading -119 deg, seen green
+  step 9: heading -88 deg, seen blue
+  step 10: heading -58 deg, seen blue
+  step 11: heading -28 deg, seen nothing
+  step 12: heading +2 deg, seen red
+
+Cones found:
+  red      heading  +20.6 deg (odom), 0.33 m from the robot centre
+  orange   NOT FOUND
+  yellow   heading +164.9 deg (odom), 0.51 m from the robot centre
+  green    heading -113.6 deg (odom), 0.44 m from the robot centre
+  blue     heading  -47.2 deg (odom), 0.42 m from the robot centre
+  purple   NOT FOUND
+
+Task 2
+Cone colour (red, yellow, green, blue) or q to quit>   -> going to the red cone
+  Too close to measure; backing up
+
+=== 2026-12-02 13:03:19 cones.py --image-topic /oakd/rgb/preview/image_raw/compressed
+Task 1: turning 360 degrees to find the cones
+  step 1: heading +21 deg, seen red, orange
+  step 2: heading +52 deg, seen nothing
+  step 3: heading +82 deg, seen nothing
+  step 4: heading +113 deg, seen blue
+  step 5: heading +144 deg, seen yellow
+  step 6: heading +175 deg, seen nothing
+  step 7: heading -155 deg, seen nothing
+  step 8: heading -124 deg, seen nothing
+  step 9: heading -93 deg, seen green
+  step 10: heading -62 deg, seen blue
+  step 11: heading -32 deg, seen nothing
+  step 12: heading -1 deg, seen nothing
+
+Cones found:
+  red      heading  +23.0 deg (odom), 0.50 m from the robot centre; 14.9 cm wide, tip 7.6 cm below the camera
+  orange   heading  +35.9 deg (odom), 0.33 m from the robot centre; too close to measure its shape
+  yellow   heading +136.7 deg (odom), 0.37 m from the robot centre; 13.6 cm wide, tip 7.5 cm below the camera
+  green    heading  -93.0 deg (odom), 0.38 m from the robot centre; 13.0 cm wide, tip 7.3 cm below the camera
+  blue     heading  -65.4 deg (odom), 0.32 m from the robot centre; too close to measure its shape
+  purple   NOT FOUND
+
+Task 2
+Cone colour (red, orange, yellow, green, blue) or q to quit> 
+=== 2026-12-02 13:04:15 cones.py --image-topic /oakd/rgb/preview/image_raw/compressed
+Task 1: turning 360 degrees to find the cones
+  step 1: heading +30 deg, seen red, orange
+  step 2: heading +60 deg, seen red
+  step 3: heading +91 deg, seen blue
+  step 4: heading +121 deg, seen blue
+  step 5: heading +152 deg, seen yellow
+  step 6: heading -177 deg, seen nothing
+  step 7: heading -146 deg, seen nothing
+  step 8: heading -116 deg, seen nothing
+  step 9: heading -85 deg, seen green
+  step 10: heading -54 deg, seen blue
+  step 11: heading -24 deg, seen blue
+  step 12: heading +7 deg, seen nothing
+
+Cones found:
+  red      heading  +42.4 deg (odom), 0.68 m from the robot centre; 12.5 cm wide, tip 6.9 cm below the camera
+  orange   heading  +31.6 deg (odom), 0.33 m from the robot centre; too close to measure its shape
+  yellow   heading +138.4 deg (odom), 0.62 m from the robot centre; 13.0 cm wide, tip 6.3 cm below the camera
+  green    heading  -94.2 deg (odom), 0.60 m from the robot centre; 11.8 cm wide, tip 7.3 cm below the camera
+  blue     heading  -20.4 deg (odom), 2.14 m from the robot centre; 26.3 cm wide, tip -7.8 cm below the camera
+  purple   NOT FOUND
+
+Task 2
+Cone colour (red, orange, yellow, green, blue) or q to quit>   -> going to the red cone
+  cone base 0.660 m from the robot centre; cone 12.5 cm wide, tip 6.7 cm below the camera; driving 0.215 m
+  bumper 36.6 cm from the cone, driving 26.1 cm
+  bumper 21.9 cm from the cone, driving 19.4 cm
+  Stopped at the red cone, aiming for 2.5 cm from the bumper.
+Cone colour (red, orange, yellow, green, blue) or q to quit> 
+=== 2026-12-02 13:06:21 cones.py look --image-topic /oakd/rgb/preview/image_raw/compressed
+image 250x250, HSV at the centre = (24, 9, 149)
+  red      seen, but its base is below the image: too close to measure
+  orange   not seen
+  yellow   not seen
+  green    not seen
+  blue     not seen
+  purple   not seen
+saved look.png and look_<color>.png in /home/bo/robotic-neu/src/project9
+
+=== 2026-12-02 13:08:01 cones.py look --image-topic /oakd/rgb/preview/image_raw/compressed
+image 250x250, HSV at the centre = (24, 9, 145)
+  red      base below the image; from its tip (row 163) and the shape from the last Task 1: 7.9 cm from the bumper
+  orange   not seen
+  yellow   not seen
+  green    not seen
+  blue     not seen
+  purple   not seen
+saved look.png and look_<color>.png in /home/bo/robotic-neu/src/project9
+
+=== 2026-12-02 13:10:41 cones.py look --image-topic /oakd/rgb/preview/image_raw/compressed
+  camera intrinsics fx, fy, cx, cy = (357.6, 357.4, 120.4, 128.1)
+image 250x250, HSV at the centre = (20, 6, 133)
+  red      seen, but its base is below the image: too close to measure
+  orange   not seen
+  yellow   not seen
+  green    not seen
+  blue     not seen
+  purple   not seen
+saved look.png and look_<color>.png in /home/bo/robotic-neu/src/project9
+
+=== 2026-12-02 13:11:15 cones.py --image-topic /oakd/rgb/preview/image_raw/compressed
+  camera intrinsics fx, fy, cx, cy = (357.6, 357.4, 120.4, 128.1)
+Task 1: turning 360 degrees to find the cones
+  step 1: heading +13 deg, seen orange
+  step 2: heading +44 deg, seen red, orange
+  step 3: heading +75 deg, seen nothing
+  step 4: heading +105 deg, seen orange, blue
+  step 5: heading +136 deg, seen orange, yellow
+  step 6: heading +166 deg, seen yellow
+  step 7: heading -163 deg, seen blue
+  step 8: heading -132 deg, seen nothing
+  step 9: heading -101 deg, seen green
+  step 10: heading -71 deg, seen green, blue
+  step 11: heading -40 deg, seen nothing
+  step 12: heading -10 deg, seen nothing
+
+Cones found:
+  red      heading  +47.9 deg (odom), 1.15 m from the robot centre; 13.6 cm wide, tip 6.1 cm below the camera
+  orange   heading  +25.2 deg (odom), 0.60 m from the robot centre; 3.7 cm wide, tip 15.7 cm below the camera
+  yellow   heading +147.4 deg (odom), 1.19 m from the robot centre; 13.8 cm wide, tip 5.8 cm below the camera
+  green    heading  -92.7 deg (odom), 1.23 m from the robot centre; 12.6 cm wide, tip 6.4 cm below the camera
+  blue     heading  -68.1 deg (odom), 0.59 m from the robot centre; 10.4 cm wide, tip 17.6 cm below the camera
+  purple   NOT FOUND
+
+Task 2
+Cone colour (red, orange, yellow, green, blue) or q to quit>   -> going to the red cone
+  cone base 1.136 m from the robot centre; cone 13.7 cm wide, tip 6.3 cm below the camera; driving 0.391 m
+    asked for 39.1 cm, odometry says it drove 38.8 cm
+  bumper 58.6 cm from the cone (tip row 154, image 0.09 s old), driving 36.1 cm
+    asked for 36.1 cm, odometry says it drove 35.9 cm
+  bumper 18.7 cm from the cone (tip row 175, image 0.05 s old), driving 10.2 cm
+    asked for 10.2 cm, odometry says it drove 9.9 cm
+  bumper 7.4 cm from the cone (tip row 189, image 0.07 s old), driving 4.9 cm
+    asked for 4.9 cm, odometry says it drove 5.3 cm
+  Stopped at the red cone, aiming for 2.5 cm from the bumper.
+Cone colour (red, orange, yellow, green, blue) or q to quit>   -> going to the yellow cone
+  cone base 1.621 m from the robot centre; cone 10.8 cm wide, tip 6.3 cm below the camera; driving 0.876 m
+    asked for 87.6 cm, odometry says it drove 87.6 cm
+  bumper 54.9 cm from the cone (tip row 154, image 0.06 s old), driving 32.4 cm
+    asked for 32.4 cm, odometry says it drove 32.6 cm
+  bumper 22.4 cm from the cone (tip row 170, image 0.23 s old), driving 13.9 cm
+    asked for 13.9 cm, odometry says it drove 13.6 cm
+  bumper 4.9 cm from the cone (tip row 191, image 0.07 s old), driving 2.4 cm
+    asked for 2.4 cm, odometry says it drove 2.3 cm
+  Stopped at the yellow cone, aiming for 2.5 cm from the bumper.
+Cone colour (red, orange, yellow, green, blue) or q to quit>   -> going to the green cone
+  cone base 2.182 m from the robot centre; cone 10.7 cm wide, tip 6.4 cm below the camera; driving 1.437 m
+    asked for 143.7 cm, odometry says it drove 144.3 cm
+  bumper 35.0 cm from the cone (tip row 164, image 0.17 s old), driving 12.5 cm
+    asked for 12.5 cm, odometry says it drove 12.8 cm
+  bumper 22.3 cm from the cone (tip row 173, image 0.04 s old), driving 13.8 cm
+    asked for 13.8 cm, odometry says it drove 14.1 cm
+  bumper 9.6 cm from the cone (tip row 188, image 0.04 s old), driving 7.1 cm
+    asked for 7.1 cm, odometry says it drove 7.1 cm
+  Stopped at the green cone, aiming for 2.5 cm from the bumper.
+Cone colour (red, orange, yellow, green, blue) or q to quit> 
+=== 2026-12-02 13:15:36 cones.py --image-topic /oakd/rgb/preview/image_raw/compressed
+  camera intrinsics fx, fy, cx, cy = (357.6, 357.4, 120.4, 128.1)
+Task 1: turning 360 degrees to find the cones
+  step 1: heading -63 deg, seen green, blue
+  step 2: heading -33 deg, seen nothing
+  step 3: heading -3 deg, seen nothing
+  step 4: heading +28 deg, seen nothing
+  step 5: heading +59 deg, seen red
+  step 6: heading +90 deg, seen nothing
+  step 7: heading +121 deg, seen yellow
+  step 8: heading +151 deg, seen nothing
+  step 9: heading -178 deg, seen nothing
+  step 10: heading -148 deg, seen nothing
+  step 11: heading -117 deg, seen nothing
+  step 12: heading -86 deg, seen green
+
+Cones found:
+  red      heading  +64.4 deg (odom), 2.07 m from the robot centre; 11.3 cm wide, tip 6.7 cm below the camera
+  orange   NOT FOUND
+  yellow   heading +119.4 deg (odom), 1.83 m from the robot centre; 11.2 cm wide, tip 6.5 cm below the camera
+  green    heading  -65.7 deg (odom), 0.60 m from the robot centre; too close to measure its shape
+  blue     ignored: same place as a bigger blob of another colour
+  purple   NOT FOUND
+
+Task 2
+Cone colour (red, yellow, green) or q to quit>   -> going to the yellow cone
+  cone base 1.882 m from the robot centre; cone 10.9 cm wide, tip 5.5 cm below the camera; driving 0.856 m
+    asked for 85.6 cm, odometry says it drove 86.0 cm
+  cone base 0.910 m from the robot centre; cone 11.9 cm wide, tip 6.3 cm below the camera; driving 0.165 m
+    asked for 16.5 cm, odometry says it drove 16.9 cm
+  bumper 57.1 cm from the cone (tip row 154, image 0.05 s old), driving 34.6 cm
+    asked for 34.6 cm, odometry says it drove 34.5 cm
+  bumper 24.2 cm from the cone (tip row 170, image 0.05 s old), driving 15.7 cm
+    asked for 15.7 cm, odometry says it drove 15.6 cm
+  bumper 10.2 cm from the cone (tip row 185, image 0.04 s old), driving 7.7 cm
+    asked for 7.7 cm, odometry says it drove 7.7 cm
+  Stopped at the yellow cone, aiming for 2.5 cm from the bumper.
+Cone colour (red, yellow, green) or q to quit>   -> going to the red cone
+  cone base 1.883 m from the robot centre; cone 12.5 cm wide, tip 5.0 cm below the camera; driving 0.857 m
+    asked for 85.7 cm, odometry says it drove 86.1 cm
+  cone base 0.879 m from the robot centre; cone 15.2 cm wide, tip 6.2 cm below the camera; driving 0.134 m
+    asked for 13.4 cm, odometry says it drove 13.1 cm
+  bumper 54.9 cm from the cone (tip row 155, image 0.04 s old), driving 32.4 cm
+    asked for 32.4 cm, odometry says it drove 32.8 cm
+  bumper 19.5 cm from the cone (tip row 174, image 0.04 s old), driving 11.0 cm
+    asked for 11.0 cm, odometry says it drove 10.7 cm
+  bumper 8.4 cm from the cone (tip row 187, image 0.04 s old), driving 5.9 cm
+    asked for 5.9 cm, odometry says it drove 5.9 cm
+  Stopped at the red cone, aiming for 2.5 cm from the bumper.
+Cone colour (red, yellow, green) or q to quit> 
