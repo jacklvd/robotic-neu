@@ -12,6 +12,47 @@ about an inch (2.5 cm) from that cone without touching it (Task 2).
   turns off the camera and the lidar, and they stay off.
 - Run everything from the laptop. You don't need to SSH into the robot.
 
+## Shared robot: switch the camera to RGB first, and back when you finish
+
+Other groups use this robot, and some of them run the camera in `Stereo` mode.
+In that mode it sends only black-and-white left and right images, and
+`/oakd/rgb/preview/image_raw` has no publisher, so `cones.py` gets no images.
+The mode is set in `oakd_pro.yaml` on the robot.
+
+First check the camera's mode from the laptop:
+
+```bash
+ros2 param get /oakd camera.i_pipeline_type     # RGB means you're set; Stereo means switch it
+```
+
+**Before you start: switch it to RGB.** On the robot:
+
+```bash
+ssh ubuntu@10.245.131.97
+F=/opt/ros/jazzy/share/turtlebot4_bringup/config/oakd_pro.yaml
+grep -n pipeline_type $F                        # note what it says now
+sudo cp $F $F.before-project9                   # save the other group's version
+sudo sed -i 's/i_pipeline_type: Stereo/i_pipeline_type: RGB/' $F
+turtlebot4-service-restart
+```
+
+Wait about a minute, then check from the laptop. The mode should say `RGB`,
+and images should arrive at about 27 per second:
+
+```bash
+ros2 param get /oakd camera.i_pipeline_type
+ros2 topic hz /oakd/rgb/preview/image_raw
+```
+
+**When you finish: put it back.** On the robot:
+
+```bash
+F=/opt/ros/jazzy/share/turtlebot4_bringup/config/oakd_pro.yaml
+sudo mv $F.before-project9 $F                   # restore the other group's version
+grep -n pipeline_type $F                        # should say what it said before
+turtlebot4-service-restart
+```
+
 ## Run
 
 ```bash
@@ -98,6 +139,7 @@ python3 -m pytest -q test_project9.py
 
 | Symptom | Fix |
 |---|---|
+| `ros2 topic hz /oakd/rgb/preview/image_raw` shows nothing, and `camera.i_pipeline_type` is `Stereo` | Another group switched the camera's mode. See "Shared robot" above. |
 | `No image message` or `waiting for image` | Check that the robot is undocked, then run `ros2 service call /oakd/start_camera std_srvs/srv/Trigger`. If that doesn't help, SSH in and run `turtlebot4-service-restart`. |
 | The camera topic is listed but has 0 publishers | The camera driver is stuck: run `turtlebot4-service-restart` on the robot. |
 | The robot stops too close or too far | Adjust `STOP_GAP` in `cones.py`. |
